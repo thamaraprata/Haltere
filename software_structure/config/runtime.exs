@@ -8,9 +8,11 @@ ambiente =
   end
 
 producao =
-  ambiente == :prod or
-    System.get_env("MIX_ENV") == "prod" or
+  Enum.any?([
+    ambiente == :prod,
+    System.get_env("MIX_ENV") == "prod",
     not is_nil(System.get_env("RELEASE_NAME"))
+  ])
 
 database_url = System.get_env("DATABASE_URL")
 secret_key_base = System.get_env("SECRET_KEY_BASE")
