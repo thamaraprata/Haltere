@@ -16,7 +16,10 @@ config :wabanex, WabanexWeb.Endpoint,
     ip: {0, 0, 0, 0, 0, 0, 0, 0},
     port: String.to_integer(System.get_env("PORT", "4000"))
   ],
-  server: true
+  server: true,
+  # HTTPS obrigatório. O TLS é terminado no proxy do Fly.io, que repassa o
+  # protocolo original no cabeçalho X-Forwarded-Proto.
+  force_ssl: [rewrite_on: [:x_forwarded_proto], hsts: true]
 
 # Do not print debug messages in production
 config :logger, level: :info

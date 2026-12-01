@@ -89,7 +89,9 @@ jobs:
 
       - name: Sobelow — vulnerabilidades
         continue-on-error: true
-        run: mix sobelow --exit --print
+        # --skip habilita as anotações "# sobelow_skip [...]" usadas no código
+        # para marcar falsos positivos já analisados (ver lib/wabanex/imc.ex).
+        run: mix sobelow --exit --skip --print
 
       - name: Hex Audit — dependências vulneráveis
         continue-on-error: true

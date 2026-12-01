@@ -7,8 +7,8 @@ defmodule Wabanex.User do
     * `name`: nome do aluno;
     * `password`: senha de acesso.
 
-  Observação: nesta versão a senha é persistida em texto claro. A refatoração
-  de segurança substitui esse campo por um hash (Argon2).
+  A senha nunca é persistida em texto claro: o `changeset/1` a substitui pelo
+  hash Argon2 antes de gravar.
   """
 
   use Ecto.Schema
@@ -47,5 +47,13 @@ defmodule Wabanex.User do
     |> validate_length(:name, min: 2)
     |> validate_format(:email, ~r/@/)
     |> unique_constraint([:email])
+    |> hash_password()
+  end
+
+  defp hash_password(changeset) do
+    case fetch_change(changeset, :password) do
+      {:ok, password} -> put_change(changeset, :password, Argon2.hash_pwd_salt(password))
+      :error -> changeset
+    end
   end
 end

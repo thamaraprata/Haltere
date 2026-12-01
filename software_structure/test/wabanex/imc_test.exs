@@ -7,8 +7,8 @@ defmodule Wabanex.IMCTest do
 
   alias Wabanex.IMC
 
-  @arquivo "priv/imc_data/exemplo_imc.csv"
-  @arquivo_sujo "priv/imc_data/imc_com_linhas_invalidas.csv"
+  @arquivo "exemplo_imc.csv"
+  @arquivo_sujo "imc_com_linhas_invalidas.csv"
 
   describe "calculate/1" do
     test "calcula o IMC de cada aluno presente no arquivo" do
@@ -32,11 +32,26 @@ defmodule Wabanex.IMCTest do
     end
 
     test "devolve erro quando o arquivo não existe" do
-      assert {:error, _motivo} = IMC.calculate(%{"filename" => "priv/imc_data/inexistente.csv"})
+      assert {:error, _motivo} = IMC.calculate(%{"filename" => "inexistente.csv"})
     end
 
     test "devolve erro quando os parâmetros são inválidos" do
       assert {:error, "Invalid parameters"} = IMC.calculate(%{})
+    end
+
+    test "recusa caminhos com diretório, bloqueando directory traversal" do
+      assert {:error, "Invalid filename"} =
+               IMC.calculate(%{"filename" => "../../../../etc/passwd"})
+
+      assert {:error, "Invalid filename"} = IMC.calculate(%{"filename" => "/etc/passwd"})
+
+      assert {:error, "Invalid filename"} =
+               IMC.calculate(%{"filename" => "priv/imc_data/exemplo_imc.csv"})
+    end
+
+    test "recusa arquivos que não sejam CSV" do
+      assert {:error, "Only .csv files are accepted"} =
+               IMC.calculate(%{"filename" => "config.exs"})
     end
   end
 

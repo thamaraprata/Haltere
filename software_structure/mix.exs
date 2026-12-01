@@ -46,6 +46,8 @@ defmodule Wabanex.MixProject do
       {:telemetry_poller, "~> 0.4"},
       {:gettext, "~> 0.11"},
       {:jason, "~> 1.0"},
+      # Hash de senha (Argon2id) — implementação em Elixir puro, sem NIF.
+      {:argon2_elixir, "~> 4.0"},
       {:plug_cowboy, "~> 2.0"},
       {:absinthe, "~> 1.5.0"},
       {:absinthe_plug, "~> 1.5"},
@@ -73,9 +75,9 @@ defmodule Wabanex.MixProject do
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       # Portão de qualidade executado a cada commit na pipeline de CI/CD
-      quality: ["format --check-formatted", "credo --strict", "sobelow --exit"],
+      quality: ["format --check-formatted", "credo --strict", "sobelow --exit --skip"],
       # Análise estática completa (etapas 3 e 7 do trabalho final)
-      analyze: ["credo --strict", "sobelow --exit", "dialyzer"]
+      analyze: ["credo --strict", "sobelow --exit --skip", "dialyzer"]
     ]
   end
 end

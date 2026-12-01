@@ -15,6 +15,7 @@ config :wabanex, Wabanex.Repo,
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :wabanex, WabanexWeb.Endpoint,
+  secret_key_base: "chave_de_teste_nao_usar_em_producao_000000000000000000000000",
   http: [port: 4002],
   server: false
 

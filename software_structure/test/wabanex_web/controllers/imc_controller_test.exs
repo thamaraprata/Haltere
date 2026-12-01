@@ -5,7 +5,7 @@ defmodule WabanexWeb.IMCControllerTest do
 
   use WabanexWeb.ConnCase, async: true
 
-  @arquivo "priv/imc_data/exemplo_imc.csv"
+  @arquivo "exemplo_imc.csv"
 
   describe "GET /api" do
     test "devolve 200 e o IMC de cada aluno", %{conn: conn} do
@@ -23,7 +23,7 @@ defmodule WabanexWeb.IMCControllerTest do
     end
 
     test "devolve 400 quando o arquivo não existe", %{conn: conn} do
-      conn = get(conn, "/api", %{"filename" => "priv/imc_data/inexistente.csv"})
+      conn = get(conn, "/api", %{"filename" => "inexistente.csv"})
 
       assert %{"result" => "Error while opening the file"} = json_response(conn, 400)
     end

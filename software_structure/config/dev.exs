@@ -16,6 +16,9 @@ config :wabanex, Wabanex.Repo,
 # watchers to your application. For example, we use it
 # with webpack to recompile .js and .css sources.
 config :wabanex, WabanexWeb.Endpoint,
+  # Segredo exclusivo de desenvolvimento. Em produção o valor vem da
+  # variável de ambiente SECRET_KEY_BASE (config/prod.secret.exs).
+  secret_key_base: "chave_de_desenvolvimento_nao_usar_em_producao_0000000000000",
   http: [port: 4000],
   debug_errors: true,
   code_reloader: true,

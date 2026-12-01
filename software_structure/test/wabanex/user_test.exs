@@ -20,7 +20,7 @@ defmodule Wabanex.UserTest do
       assert changeset.valid?
       assert changeset.changes.name == "Ana Souza"
       assert changeset.changes.email == "ana.souza@exemplo.com"
-      assert changeset.changes.password == "senha123"
+      assert String.starts_with?(changeset.changes.password, "$argon2")
     end
 
     test "exige nome, e-mail e senha" do
