@@ -4,7 +4,7 @@ defmodule Haltere.MixProject do
   def project do
     [
       app: :haltere,
-      version: "0.1.0",
+      version: "2.0.0",
       elixir: "~> 1.7",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix, :gettext] ++ Mix.compilers(),
@@ -55,10 +55,9 @@ defmodule Haltere.MixProject do
 
       # Ferramentas de análise estática e qualidade de código.
       # Executadas na pipeline de CI/CD (etapas 3 e 7 do trabalho final).
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev], runtime: false},
+      {:sobelow, "~> 0.13", only: [:dev], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev], runtime: false}
-
     ]
   end
 

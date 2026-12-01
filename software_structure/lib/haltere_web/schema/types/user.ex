@@ -1,6 +1,9 @@
 defmodule HaltereWeb.Schema.Types.User do
+  @moduledoc """
+  Tipos GraphQL do usuário: o tipo de saída `User` e o tipo de entrada
+  `CreateUserInput`.
+  """
   use Absinthe.Schema.Notation
-
 
   @desc "Logic User Represetation"
   object :user do
@@ -8,7 +11,6 @@ defmodule HaltereWeb.Schema.Types.User do
     field :name, non_null(:string)
     field :email, non_null(:string)
     field :trainings, list_of(:training)
-
   end
 
   input_object :create_user_input do

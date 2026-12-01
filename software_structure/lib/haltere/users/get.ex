@@ -1,4 +1,10 @@
 defmodule Haltere.Users.Get do
+  @moduledoc """
+  Caso de uso de consulta de usuário.
+
+  Busca o aluno por id e carrega o treinamento em vigência na data de hoje,
+  com os exercícios correspondentes.
+  """
   import Ecto.Query
   alias Ecto.UUID
   alias Haltere.{Repo, Training, User}
@@ -8,6 +14,7 @@ defmodule Haltere.Users.Get do
     |> UUID.cast()
     |> handle_response()
   end
+
   defp handle_response(:error) do
     {:error, "Invalid UUID"}
   end
@@ -19,12 +26,12 @@ defmodule Haltere.Users.Get do
     end
   end
 
-  defp load_training (user) do
+  defp load_training(user) do
     today = Date.utc_today()
 
     query =
       from training in Training,
-      where: ^today >= training.start_date and ^today <= training.end_date
+        where: ^today >= training.start_date and ^today <= training.end_date
 
     Repo.preload(user, trainings: {first(query, :inserted_at), :exercises})
   end

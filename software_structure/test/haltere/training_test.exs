@@ -27,8 +27,11 @@ defmodule Haltere.TrainingTest do
 
       refute changeset.valid?
 
-      assert %{start_date: ["can't be blank"], end_date: ["can't be blank"], user_id: ["can't be blank"]} =
-               errors_on(changeset)
+      assert %{
+               start_date: ["can't be blank"],
+               end_date: ["can't be blank"],
+               user_id: ["can't be blank"]
+             } = errors_on(changeset)
     end
   end
 end

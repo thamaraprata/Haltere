@@ -5,7 +5,7 @@
 # is restricted to this project.
 
 # General application configuration
-use Mix.Config
+import Config
 
 config :haltere,
   ecto_repos: [Haltere.Repo]
@@ -18,7 +18,6 @@ config :haltere, :imc_data_dir, "priv/imc_data"
 config :haltere, Haltere.Repo,
   migration_primary_key: [type: :binary_id],
   migration_foreign_key: [type: :binary_id]
-
 
 # Configures the endpoint
 config :haltere, HaltereWeb.Endpoint,

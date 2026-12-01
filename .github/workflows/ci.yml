@@ -13,10 +13,10 @@ name: CI/CD — Haltere
 # e a etapa de migração de banco roda antes do start da aplicação.
 #
 # Portões de qualidade (ratchet progressivo): os portões de análise estática
-# começam em modo informativo (continue-on-error) porque o projeto herdado
-# carrega 30 issues do Credo e 2 do Sobelow; eles são endurecidos no PR final
-# ("chore(quality): endurece o portão de análise estática"), quando a dívida
-# técnica medida for zerada.
+# começaram em modo informativo (continue-on-error) porque o projeto herdado
+# carregava 30 issues do Credo e 2 do Sobelow; foram endurecidos na PR final,
+# quando a dívida técnica medida foi zerada. O job deploy continua restrito
+# a push em main: um Pull Request não promove a aplicação de produção.
 # -----------------------------------------------------------------------------
 
 on:
@@ -79,21 +79,24 @@ jobs:
       - name: Compilar o projeto
         run: mix compile
 
+      # A partir deste ponto os portões de análise estática são
+      # BLOQUEANTES. Até a PR "chore(qualidade)" eles eram informativos
+      # (continue-on-error), porque o projeto herdado carregava 30 issues do
+      # Credo e 2 do Sobelow. A dívida foi eliminada e o portão endurecido.
       - name: Verificar formatação
-        continue-on-error: true
         run: mix format --check-formatted
 
       - name: Credo — code smells
-        continue-on-error: true
         run: mix credo --strict --format=oneline
 
       - name: Sobelow — vulnerabilidades
-        continue-on-error: true
         # --skip habilita as anotações "# sobelow_skip [...]" usadas no código
         # para marcar falsos positivos já analisados (ver lib/haltere/imc.ex).
         run: mix sobelow --exit --skip --print
 
       - name: Hex Audit — dependências vulneráveis
+        # Informativo: absinthe e cowboy ainda têm advisories abertos
+        # (dívida DT-22), cuja correção exige migrar o schema GraphQL.
         continue-on-error: true
         run: mix hex.audit
 
