@@ -94,7 +94,9 @@ jobs:
       - name: Sobelow — vulnerabilidades
         # --skip habilita as anotações "# sobelow_skip [...]" usadas no código
         # para marcar falsos positivos já analisados (ver lib/haltere/imc.ex).
-        run: mix sobelow --exit --skip --print
+        # A flag --print foi removida no Sobelow 0.19 e abortava a execução
+        # com "Invalid Sobelow arguments"; os achados já são impressos por padrão.
+        run: mix sobelow --exit --skip
 
       - name: Hex Audit — dependências vulneráveis
         # Informativo: absinthe e cowboy ainda têm advisories abertos
