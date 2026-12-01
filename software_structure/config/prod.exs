@@ -10,8 +10,13 @@ use Mix.Config
 # which you should run after static files are built and
 # before starting your production server.
 config :wabanex, WabanexWeb.Endpoint,
-  url: [host: "example.com", port: 80],
-  cache_static_manifest: "priv/static/cache_manifest.json"
+  url: [host: System.get_env("PHX_HOST", "haltere.fly.dev"), port: 80],
+  http: [
+    # Necessário para que o release OTP suba o servidor Phoenix.
+    ip: {0, 0, 0, 0, 0, 0, 0, 0},
+    port: String.to_integer(System.get_env("PORT", "4000"))
+  ],
+  server: true
 
 # Do not print debug messages in production
 config :logger, level: :info

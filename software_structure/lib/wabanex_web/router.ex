@@ -8,6 +8,7 @@ defmodule WabanexWeb.Router do
   scope "/api", WabanexWeb do
     pipe_through :api
 
+    get "/health", HealthController, :index
     get "/", IMCController, :index
   end
 
