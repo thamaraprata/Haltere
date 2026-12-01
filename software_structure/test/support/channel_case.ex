@@ -1,4 +1,4 @@
-defmodule WabanexWeb.ChannelCase do
+defmodule HaltereWeb.ChannelCase do
   @moduledoc """
   This module defines the test case to be used by
   channel tests.
@@ -11,7 +11,7 @@ defmodule WabanexWeb.ChannelCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use WabanexWeb.ChannelCase, async: true`, although
+  by setting `use HaltereWeb.ChannelCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -21,18 +21,18 @@ defmodule WabanexWeb.ChannelCase do
     quote do
       # Import conveniences for testing with channels
       import Phoenix.ChannelTest
-      import WabanexWeb.ChannelCase
+      import HaltereWeb.ChannelCase
 
       # The default endpoint for testing
-      @endpoint WabanexWeb.Endpoint
+      @endpoint HaltereWeb.Endpoint
     end
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Wabanex.Repo)
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Haltere.Repo)
 
     unless tags[:async] do
-      Ecto.Adapters.SQL.Sandbox.mode(Wabanex.Repo, {:shared, self()})
+      Ecto.Adapters.SQL.Sandbox.mode(Haltere.Repo, {:shared, self()})
     end
 
     :ok

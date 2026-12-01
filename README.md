@@ -20,3 +20,54 @@ No geral, o software de Gestão de Academia - Haltere oferece uma solução abra
 -Leonardo Ribeiro Oliveira Palmeira 
 -Thâmara Cordeiro de Castro
 -Luiz Felipe Pires Carvalho
+
+---
+
+# Execução e CI/CD
+
+Este projeto é um **release OTP (Elixir/Phoenix 1.5)** com banco PostgreSQL.
+A aplicação fica em `software_structure/` e a pipeline de CI/CD está em
+`.github/workflows/ci.yml`.
+
+## Requisitos
+
+- Elixir 1.14 / OTP 25
+- PostgreSQL 15
+- Docker (para a imagem de produção)
+
+## Execução local
+
+```bash
+cd software_structure
+mix deps.get
+mix ecto.create && mix ecto.migrate
+mix phx.server
+```
+
+- API GraphQL: <http://localhost:4000/api/graphql>
+- GraphiQL: <http://localhost:4000/api/graphiql>
+- Saúde da aplicação: <http://localhost:4000/api/health>
+
+## Testes e análise estática
+
+```bash
+mix test --cover          # suíte de testes com cobertura
+mix quality              # formatação + Credo (estrito) + Sobelow
+mix analyze              # Credo + Sobelow + Dialyzer
+```
+
+## Pipeline de CI/CD
+
+A cada commit e a cada Pull Request para `main` são executados quatro jobs:
+
+| Job | O que faz | Portão |
+| --- | --- | --- |
+| `quality` | formatação, Credo, Sobelow, `mix hex.audit` | informativo (endurecido no final) |
+| `test` | PostgreSQL como serviço, `mix test --cover` | obrigatório |
+| `build` | `mix release` + imagem de container no GHCR | obrigatório |
+| `deploy` | `flyctl deploy` no Fly.io (só em `main`) | obrigatório |
+
+**Entrega Contínua**: todo commit aprovado é promovido automaticamente para o
+Fly.io, com a migração do banco executada em `release_command` antes do start.
+Segredos necessários no repositório (Settings → Secrets): `FLY_API_TOKEN`,
+`DATABASE_URL` e `SECRET_KEY_BASE`.

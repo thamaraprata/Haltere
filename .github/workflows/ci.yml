@@ -1,0 +1,288 @@
+name: CI/CD — Haltere
+
+# -----------------------------------------------------------------------------
+# Pipeline de CI/CD do projeto Haltere (Trabalho Final — Implantação e Entrega
+# de Software). Executada a cada commit e a cada Pull Request.
+#
+# Decisão metodológica: ENTREGA CONTÍNUA (Continuous Delivery).
+#   - Implantação (Deployment): a promoção para o ambiente de produção é
+#     manual, disparada por uma pessoa após o build.
+#   - Entrega Contínua (CD): todo commit aprovado pelos portões de qualidade
+#     é promovido automaticamente a um ambiente em execução.
+# O job `deploy` promove automaticamente para o Fly.io a cada merge em `main`,
+# e a etapa de migração de banco roda antes do start da aplicação.
+#
+# Portões de qualidade (ratchet progressivo): os portões de análise estática
+# começam em modo informativo (continue-on-error) porque o projeto herdado
+# carrega 30 issues do Credo e 2 do Sobelow; eles são endurecidos no PR final
+# ("chore(quality): endurece o portão de análise estática"), quando a dívida
+# técnica medida for zerada.
+# -----------------------------------------------------------------------------
+
+on:
+  push:
+    branches:
+      - main
+      - "chore/**"
+      - "feat/**"
+      - "feature/**"
+      - "fix/**"
+      - "refactor/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ELIXIR_VERSION: "1.14.0"
+  OTP_VERSION: "25.2"
+  APP_DIR: software_structure
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1) QUALIDADE E ANÁLISE ESTÁTICA
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Qualidade e análise estática
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: software_structure
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Erlang/Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Cache das dependências
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.hex
+            ~/.cache/mix
+            software_structure/deps
+            software_structure/_build
+          key: ${{ runner.os }}-mix-${{ env.ELIXIR_VERSION }}-${{ hashFiles('software_structure/mix.lock') }}
+
+      - name: Obter dependências
+        run: mix deps.get --only dev
+
+      - name: Compilar o projeto
+        run: mix compile
+
+      - name: Verificar formatação
+        continue-on-error: true
+        run: mix format --check-formatted
+
+      - name: Credo — code smells
+        continue-on-error: true
+        run: mix credo --strict --format=oneline
+
+      - name: Sobelow — vulnerabilidades
+        continue-on-error: true
+        # --skip habilita as anotações "# sobelow_skip [...]" usadas no código
+        # para marcar falsos positivos já analisados (ver lib/haltere/imc.ex).
+        run: mix sobelow --exit --skip --print
+
+      - name: Hex Audit — dependências vulneráveis
+        continue-on-error: true
+        run: mix hex.audit
+
+      - name: Publicar relatórios de qualidade
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-qualidade
+          path: |
+            software_structure/cover/
+            software_structure/credo-report.*
+            software_structure/sobelow-report.*
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 2) TESTES — portão obrigatório
+  # ---------------------------------------------------------------------------
+  test:
+    name: Testes automatizados
+    runs-on: ubuntu-latest
+    needs: quality
+    defaults:
+      run:
+        working-directory: software_structure
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: haltere_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MIX_ENV: test
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Erlang/Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Cache das dependências
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.hex
+            ~/.cache/mix
+            software_structure/deps
+            software_structure/_build
+          key: ${{ runner.os }}-mix-test-${{ env.ELIXIR_VERSION }}-${{ hashFiles('software_structure/mix.lock') }}
+
+      - name: Obter dependências
+        run: mix deps.get --only test
+
+      - name: Preparar o banco de testes
+        run: mix ecto.create --quiet && mix ecto.migrate --quiet
+
+      - name: Executar a suíte de testes com cobertura
+        run: mix test --cover
+
+      - name: Publicar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: software_structure/cover/coverage.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 3) BUILD — artefato de release e imagem de container
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build do release e da imagem
+    runs-on: ubuntu-latest
+    needs: test
+    defaults:
+      run:
+        working-directory: software_structure
+    permissions:
+      contents: read
+      packages: write
+    env:
+      MIX_ENV: prod
+      # prod.secret.exs valida estas variáveis já em tempo de compilação.
+      DATABASE_URL: ecto://postgres:postgres@localhost/haltere_prod
+      SECRET_KEY_BASE: pipeline_build_secret_key_base_nao_usado_em_runtime_0123456789
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Erlang/Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Cache das dependências
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.hex
+            ~/.cache/mix
+            software_structure/deps
+            software_structure/_build
+          key: ${{ runner.os }}-mix-prod-${{ env.ELIXIR_VERSION }}-${{ hashFiles('software_structure/mix.lock') }}
+
+      - name: Obter dependências
+        run: mix deps.get --only prod
+
+      - name: Compilar em ambiente de produção
+        run: mix compile
+
+      - name: Montar o release OTP
+        run: mix release
+
+      - name: Publicar o release
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-haltere
+          path: software_structure/_build/prod/rel/haltere
+          retention-days: 30
+
+      - name: Login no GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir a imagem de container
+        uses: docker/build-push-action@v5
+        with:
+          context: software_structure
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ---------------------------------------------------------------------------
+  # 4) DEPLOY — promoção automática (Entrega Contínua)
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy no Fly.io
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://haltere.fly.dev
+    defaults:
+      run:
+        working-directory: software_structure
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar o flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Verificar credenciais do Fly.io
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl auth whoami
+
+      - name: Deploy da aplicação
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --buildkit --wait-timeout 300
+
+      - name: Configurar os segredos da aplicação
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl secrets set DATABASE_URL="${{ secrets.DATABASE_URL }}" -a haltere
+          flyctl secrets set SECRET_KEY_BASE="${{ secrets.SECRET_KEY_BASE }}" -a haltere
+          flyctl secrets set POOL_SIZE=5 -a haltere
+
+      - name: Verificar a aplicação no ar
+        run: curl --fail --silent --show-error https://haltere.fly.dev/api/health

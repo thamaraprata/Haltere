@@ -1,4 +1,4 @@
-defmodule WabanexWeb.ConnCase do
+defmodule HaltereWeb.ConnCase do
   @moduledoc """
   This module defines the test case to be used by
   tests that require setting up a connection.
@@ -11,7 +11,7 @@ defmodule WabanexWeb.ConnCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use WabanexWeb.ConnCase, async: true`, although
+  by setting `use HaltereWeb.ConnCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -22,20 +22,20 @@ defmodule WabanexWeb.ConnCase do
       # Import conveniences for testing with connections
       import Plug.Conn
       import Phoenix.ConnTest
-      import WabanexWeb.ConnCase
+      import HaltereWeb.ConnCase
 
-      alias WabanexWeb.Router.Helpers, as: Routes
+      alias HaltereWeb.Router.Helpers, as: Routes
 
       # The default endpoint for testing
-      @endpoint WabanexWeb.Endpoint
+      @endpoint HaltereWeb.Endpoint
     end
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Wabanex.Repo)
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Haltere.Repo)
 
     unless tags[:async] do
-      Ecto.Adapters.SQL.Sandbox.mode(Wabanex.Repo, {:shared, self()})
+      Ecto.Adapters.SQL.Sandbox.mode(Haltere.Repo, {:shared, self()})
     end
 
     {:ok, conn: Phoenix.ConnTest.build_conn()}
