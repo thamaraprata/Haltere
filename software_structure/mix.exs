@@ -10,6 +10,7 @@ defmodule Wabanex.MixProject do
       compilers: [:phoenix, :gettext] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
+      test_coverage: [threshold: 60],
       deps: deps()
     ]
   end
@@ -45,7 +46,13 @@ defmodule Wabanex.MixProject do
       {:plug_cowboy, "~> 2.0"},
       {:absinthe, "~> 1.5.0"},
       {:absinthe_plug, "~> 1.5"},
-      {:crudry, "~>2.4.0"}
+      {:crudry, "~>2.4.0"},
+
+      # Ferramentas de análise estática e qualidade de código.
+      # Executadas na pipeline de CI/CD (etapas 3 e 7 do trabalho final).
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev], runtime: false}
 
     ]
   end
@@ -61,7 +68,11 @@ defmodule Wabanex.MixProject do
       setup: ["deps.get", "ecto.setup"],
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"]
+      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
+      # Portão de qualidade executado a cada commit na pipeline de CI/CD
+      quality: ["format --check-formatted", "credo --strict", "sobelow --exit"],
+      # Análise estática completa (etapas 3 e 7 do trabalho final)
+      analyze: ["credo --strict", "sobelow --exit", "dialyzer"]
     ]
   end
 end
