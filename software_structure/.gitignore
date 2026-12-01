@@ -1,0 +1,19 @@
+# Artefatos de build do Mix (ficam dentro de software_structure/)
+/_build/
+/deps/
+/cover/
+/doc/
+/.fetch
+
+# Dump de crash da VM
+erl_crash.dump
+
+# Pacotes gerados
+*.ez
+*.tar
+
+# Estáticos gerados
+/priv/static/
+
+# Cache do compilador deixir
+.elixir_ls/
