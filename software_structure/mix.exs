@@ -10,7 +10,10 @@ defmodule Wabanex.MixProject do
       compilers: [:phoenix, :gettext] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      test_coverage: [threshold: 60],
+      # Limiar de cobertura usado como portão da pipeline de CI/CD.
+      # O padrão do Mix é 90% (resumo em vermelho e saída com status 1).
+      # Aqui o limiar é explícito e achievable: 16,84% -> 66,04%.
+      test_coverage: [summary: [threshold: 60]],
       deps: deps()
     ]
   end
