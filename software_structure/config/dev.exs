@@ -1,9 +1,9 @@
-use Mix.Config
+import Config
 
 # Configure your database
 config :haltere, Haltere.Repo,
   username: "postgres",
-  password: "bananinha",
+  password: "postgres",
   database: "haltere_dev",
   hostname: "localhost",
   show_sensitive_data_on_connection_error: true,

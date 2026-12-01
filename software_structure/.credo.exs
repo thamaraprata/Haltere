@@ -33,7 +33,15 @@
           "apps/*/test/",
           "apps/*/web/"
         ],
-        excluded: [~r"/_build/", ~r"/deps/", ~r"/node_modules/"]
+        excluded: [
+          ~r"/_build/",
+          ~r"/deps/",
+          ~r"/node_modules/",
+          # Arquivos de apoio gerados pelo gerador do Phoenix. Os alias
+          # precisam ficar dentro do bloco `quote` (são expandidos nos
+          # testes), e o Credo sinaliza alias aninhado como design smell.
+          ~r"/test/support/"
+        ]
       },
       #
       # Load and configure plugins here:

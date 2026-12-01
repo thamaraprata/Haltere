@@ -57,6 +57,7 @@ defmodule HaltereWeb.GraphQLTest do
         })
 
       assert %{"data" => %{"createUser" => %{"name" => "Ana Souza"}}} = json_response(conn, 200)
+
       assert %{"data" => %{"createUser" => %{"email" => "ana.souza@exemplo.com"}}} =
                json_response(conn, 200)
 

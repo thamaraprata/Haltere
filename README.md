@@ -51,10 +51,13 @@ mix phx.server
 ## Testes e análise estática
 
 ```bash
-mix test --cover          # suíte de testes com cobertura
+mix test --cover          # suíte de testes com cobertura (limiar de 60%)
 mix quality              # formatação + Credo (estrito) + Sobelow
 mix analyze              # Credo + Sobelow + Dialyzer
 ```
+
+Estado atual: 34 testes, 0 falhas, 66,04% de cobertura, 0 apontamentos do
+Credo e 0 achados do Sobelow.
 
 ## Pipeline de CI/CD
 
@@ -62,7 +65,7 @@ A cada commit e a cada Pull Request para `main` são executados quatro jobs:
 
 | Job | O que faz | Portão |
 | --- | --- | --- |
-| `quality` | formatação, Credo, Sobelow, `mix hex.audit` | informativo (endurecido no final) |
+| `quality` | formatação, Credo, Sobelow, `mix hex.audit` | bloqueante (formatação, Credo e Sobelow) |
 | `test` | PostgreSQL como serviço, `mix test --cover` | obrigatório |
 | `build` | `mix release` + imagem de container no GHCR | obrigatório |
 | `deploy` | `flyctl deploy` no Fly.io (só em `main`) | obrigatório |

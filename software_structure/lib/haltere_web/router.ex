@@ -12,7 +12,6 @@ defmodule HaltereWeb.Router do
     get "/", IMCController, :index
   end
 
-
   scope "/api" do
     pipe_through :api
 

@@ -9,6 +9,5 @@ defmodule Haltere.Repo.Migrations.CreateTrainingsTable do
 
       timestamps()
     end
-
   end
 end
