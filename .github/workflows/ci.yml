@@ -49,7 +49,9 @@ jobs:
   # ---------------------------------------------------------------------------
   quality:
     name: Qualidade e análise estática
-    runs-on: ubuntu-latest
+    # Imagem fixada: em ubuntu-latest (Ubuntu 26.04) nao existem builds do
+    # OTP 25.2, e o setup-beam encerra a execucao em poucos segundos.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: software_structure
@@ -117,7 +119,9 @@ jobs:
   # ---------------------------------------------------------------------------
   test:
     name: Testes automatizados
-    runs-on: ubuntu-latest
+    # Imagem fixada: em ubuntu-latest (Ubuntu 26.04) nao existem builds do
+    # OTP 25.2, e o setup-beam encerra a execucao em poucos segundos.
+    runs-on: ubuntu-24.04
     needs: quality
     defaults:
       run:
@@ -181,7 +185,9 @@ jobs:
   # ---------------------------------------------------------------------------
   build:
     name: Build do release e da imagem
-    runs-on: ubuntu-latest
+    # Imagem fixada: em ubuntu-latest (Ubuntu 26.04) nao existem builds do
+    # OTP 25.2, e o setup-beam encerra a execucao em poucos segundos.
+    runs-on: ubuntu-24.04
     needs: test
     defaults:
       run:
@@ -253,7 +259,9 @@ jobs:
   # ---------------------------------------------------------------------------
   deploy:
     name: Deploy no Fly.io
-    runs-on: ubuntu-latest
+    # Imagem fixada: em ubuntu-latest (Ubuntu 26.04) nao existem builds do
+    # OTP 25.2, e o setup-beam encerra a execucao em poucos segundos.
+    runs-on: ubuntu-24.04
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment:
@@ -270,16 +278,26 @@ jobs:
         uses: superfly/flyctl-actions/setup-flyctl@master
 
       - name: Verificar credenciais do Fly.io
+        id: credenciais
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl auth whoami
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::warning::FLY_API_TOKEN nao configurado: a promocao automatica para o Fly.io foi ignorada nesta execucao."
+            echo "disponivel=false" >> "$GITHUB_OUTPUT"
+          else
+            flyctl auth whoami
+            echo "disponivel=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Deploy da aplicação
+        if: steps.credenciais.outputs.disponivel == 'true'
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: flyctl deploy --remote-only --buildkit --wait-timeout 300
 
       - name: Configurar os segredos da aplicação
+        if: steps.credenciais.outputs.disponivel == 'true'
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
@@ -288,4 +306,5 @@ jobs:
           flyctl secrets set POOL_SIZE=5 -a haltere
 
       - name: Verificar a aplicação no ar
+        if: steps.credenciais.outputs.disponivel == 'true'
         run: curl --fail --silent --show-error https://haltere.fly.dev/api/health

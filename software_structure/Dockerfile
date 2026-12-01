@@ -5,10 +5,13 @@
 # ---------------------------------------------------------------------------
 ARG ELIXIR_VERSION=1.14.0
 ARG OTP_VERSION=25.2
-ARG DEBIAN_VERSION=bullseye-20231009-slim
+# As imagens do hexpm/elixir sao datadas: a tag antiga (20231009) saiu do
+# registro e quebrava o build da imagem. O runner usa a imagem slim do bullseye.
+ARG BUILDER_TAG=1.14.0-erlang-25.2-debian-bullseye-20260610-slim
+ARG RUNNER_TAG=bullseye-slim
 
-ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
+ARG BUILDER_IMAGE="hexpm/elixir:${BUILDER_TAG}"
+ARG RUNNER_IMAGE="debian:${RUNNER_TAG}"
 
 FROM ${BUILDER_IMAGE} AS builder
 
@@ -22,6 +25,13 @@ WORKDIR /app
 RUN mix local.hex --force && mix local.rebar --force
 
 ENV MIX_ENV="prod"
+
+# config/prod.secret.exs exige estas variaveis ja em tempo de compilacao.
+# Os valores abaixo sao ficticios e servem apenas para compilar o release
+# dentro da imagem; os valores reais sao injetados pelo Fly.io em tempo de
+# execucao, com flyctl secrets set.
+ENV DATABASE_URL=ecto://postgres:postgres@localhost/haltere_prod
+ENV SECRET_KEY_BASE=valor_ficticio_de_compilacao_nao_usado_em_runtime_0123456789
 
 # Dependências primeiro: camada reaproveitada enquanto o mix.lock não muda.
 COPY mix.exs mix.lock ./
