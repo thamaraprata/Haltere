@@ -51,7 +51,10 @@ RUN mix release
 # ---------------------------------------------------------------------------
 FROM ${RUNNER_IMAGE} AS runner
 
-RUN apt-get update -y \
+RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
+  && sed -i 's|security.debian.org/debian-security|archive.debian.org/debian-security|g' /etc/apt/sources.list \
+  && sed -i '/bullseye-updates/d' /etc/apt/sources.list \
+  && apt-get -o Acquire::Check-Valid-Until=false update -y \
   && apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates curl \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
