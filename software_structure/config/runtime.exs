@@ -1,22 +1,3 @@
-# ---------------------------------------------------------------------------
-# Configuração de tempo de execução (avaliada quando a aplicação sobe).
-#
-# Sem este arquivo, config/prod.secret.exs é avaliado apenas na compilação e os
-# valores de DATABASE_URL e SECRET_KEY_BASE ficam gravados na imagem: cada
-# ambiente exigiria uma imagem própria. Com ele, a mesma imagem sobe em
-# qualquer ambiente, lendo os secrets configurados no provedor
-# (no Fly.io, via "flyctl secrets set").
-#
-# ATENÇÃO: este arquivo é avaliado em TODOS os ambientes, e não apenas em
-# produção — inclusive em "mix compile", "mix ecto.create", "mix ecto.migrate"
-# e "mix test". Exigir as variáveis sempre faria o projeto falhar no
-# desenvolvimento e no job de testes da pipeline, em que o banco é um
-# contêiner de serviço com credenciais fixas em config/test.exs.
-#
-# Por isso a obrigatoriedade vale apenas para o release de produção. Nos demais
-# ambientes as variáveis são opcionais: quando existem, sobrescrevem a
-# configuração; quando não existem, vale a de config/dev.exs ou config/test.exs.
-# ---------------------------------------------------------------------------
 import Config
 
 ambiente =
@@ -48,9 +29,6 @@ if producao and is_nil(secret_key_base) do
   """
 end
 
-# Fora de produção, quando a variável não existe, vale a configuração de
-# config/dev.exs ou config/test.exs.
-
 if database_url do
   config :haltere, Haltere.Repo,
     url: database_url,
@@ -63,8 +41,15 @@ end
 
 port =
   case System.get_env("PORT") do
-    nil -> if producao, do: "4000", else: nil
-    valor -> valor
+    nil ->
+      if producao do
+        "4000"
+      else
+        nil
+      end
+
+    valor ->
+      valor
   end
 
 if port do
