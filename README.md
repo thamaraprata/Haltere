@@ -17,9 +17,9 @@ No geral, o software de Gestão de Academia - Haltere oferece uma solução abra
 
 
 # Discentes
--Leonardo Ribeiro Oliveira Palmeira 
--Thâmara Cordeiro de Castro
--Luiz Felipe Pires Carvalho
+-Rafaela Lorena Marques Oliveira (202601319)
+-Thâmara Cordeiro de Castro (202009585)
+-Caio Barbosa Dias (202108693)
 
 ---
 
