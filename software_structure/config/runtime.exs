@@ -1,10 +1,10 @@
 import Config
 
 ambiente =
-  try do
+  if function_exported?(Config, :config_env, 0) do
     config_env()
-  rescue
-    _ -> nil
+  else
+    nil
   end
 
 producao =
