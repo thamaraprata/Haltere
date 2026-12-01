@@ -52,16 +52,12 @@ jobs:
     # Imagem fixada: em ubuntu-latest (Ubuntu 26.04) nao existem builds do
     # OTP 25.2, e o setup-beam encerra a execucao em poucos segundos.
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     defaults:
       run:
         working-directory: software_structure
     steps:
       - name: Checkout do código
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
 
       - name: Instalar Erlang/Elixir
         uses: erlef/setup-beam@v1
@@ -84,14 +80,6 @@ jobs:
 
       - name: Compilar o projeto
         run: mix compile
-
-      - name: Formatar e enviar automaticamente
-        run: |
-          mix format
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          git diff --staged --quiet || (git commit -m "style: aplica mix format oficial pelo CI" && git push origin HEAD:pr/11-runtime-config)
 
       # A partir deste ponto os portões de análise estática são
       # BLOQUEANTES. Até a PR "chore(qualidade)" eles eram informativos
