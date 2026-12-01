@@ -32,9 +32,11 @@ if producao and is_nil(secret_key_base) do
 end
 
 if database_url do
+  pool_size = String.to_integer(System.get_env("POOL_SIZE") || "10")
+
   config :haltere, Haltere.Repo,
     url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
+    pool_size: pool_size
 end
 
 if secret_key_base do
