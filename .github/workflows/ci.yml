@@ -90,7 +90,7 @@ jobs:
       - name: Sobelow — vulnerabilidades
         continue-on-error: true
         # --skip habilita as anotações "# sobelow_skip [...]" usadas no código
-        # para marcar falsos positivos já analisados (ver lib/wabanex/imc.ex).
+        # para marcar falsos positivos já analisados (ver lib/haltere/imc.ex).
         run: mix sobelow --exit --skip --print
 
       - name: Hex Audit — dependências vulneráveis
@@ -125,7 +125,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: wabanex_test
+          POSTGRES_DB: haltere_test
         ports:
           - 5432:5432
         options: >-
@@ -224,7 +224,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-haltere
-          path: software_structure/_build/prod/rel/wabanex
+          path: software_structure/_build/prod/rel/haltere
           retention-days: 30
 
       - name: Login no GitHub Container Registry

@@ -1,6 +1,6 @@
-defmodule Wabanex do
+defmodule Haltere do
   @moduledoc """
-  Wabanex keeps the contexts that define your domain
+  Haltere keeps the contexts that define your domain
   and business logic.
 
   Contexts are also responsible for managing your data, regardless

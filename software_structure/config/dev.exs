@@ -1,10 +1,10 @@
 use Mix.Config
 
 # Configure your database
-config :wabanex, Wabanex.Repo,
+config :haltere, Haltere.Repo,
   username: "postgres",
   password: "bananinha",
-  database: "wabanex_dev",
+  database: "haltere_dev",
   hostname: "localhost",
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
@@ -15,7 +15,7 @@ config :wabanex, Wabanex.Repo,
 # The watchers configuration can be used to run external
 # watchers to your application. For example, we use it
 # with webpack to recompile .js and .css sources.
-config :wabanex, WabanexWeb.Endpoint,
+config :haltere, HaltereWeb.Endpoint,
   # Segredo exclusivo de desenvolvimento. Em produção o valor vem da
   # variável de ambiente SECRET_KEY_BASE (config/prod.secret.exs).
   secret_key_base: "chave_de_desenvolvimento_nao_usar_em_producao_0000000000000",

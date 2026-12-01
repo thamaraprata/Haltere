@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 cd -P -- "$(dirname -- "$0")"
-PHX_SERVER=true exec ./wabanex start
+PHX_SERVER=true exec ./haltere start

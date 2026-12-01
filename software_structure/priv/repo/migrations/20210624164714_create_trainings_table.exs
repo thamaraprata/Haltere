@@ -1,4 +1,4 @@
-defmodule Wabanex.Repo.Migrations.CreateTrainingsTable do
+defmodule Haltere.Repo.Migrations.CreateTrainingsTable do
   use Ecto.Migration
 
   def change do

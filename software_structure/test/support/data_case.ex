@@ -1,4 +1,4 @@
-defmodule Wabanex.DataCase do
+defmodule Haltere.DataCase do
   @moduledoc """
   This module defines the setup for tests requiring
   access to the application's data layer.
@@ -10,7 +10,7 @@ defmodule Wabanex.DataCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use Wabanex.DataCase, async: true`, although
+  by setting `use Haltere.DataCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -18,20 +18,20 @@ defmodule Wabanex.DataCase do
 
   using do
     quote do
-      alias Wabanex.Repo
+      alias Haltere.Repo
 
       import Ecto
       import Ecto.Changeset
       import Ecto.Query
-      import Wabanex.DataCase
+      import Haltere.DataCase
     end
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Wabanex.Repo)
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Haltere.Repo)
 
     unless tags[:async] do
-      Ecto.Adapters.SQL.Sandbox.mode(Wabanex.Repo, {:shared, self()})
+      Ecto.Adapters.SQL.Sandbox.mode(Haltere.Repo, {:shared, self()})
     end
 
     :ok
